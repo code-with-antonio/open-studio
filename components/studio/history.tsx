@@ -24,7 +24,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { formatCredits } from "@/lib/billing"
 import { historyView } from "@/lib/drafts"
 import { describeSettings, type GenerationKind } from "@/lib/generation"
-import { removeJob, useJobs, type Job } from "@/lib/jobs"
+import { removeJob, useJobs, useJobsLoaded, type Job } from "@/lib/jobs"
 import { modelName } from "@/lib/models"
 import { cn } from "@/lib/utils"
 
@@ -205,6 +205,7 @@ export function History({
 }) {
   const { isLoaded, isSignedIn } = useAuth()
   const jobs = useJobs(kind)
+  const jobsLoaded = useJobsLoaded(kind)
   const view = historyView.use()
 
   return (
@@ -256,7 +257,9 @@ export function History({
         </div>
       </PanelHeader>
 
-      {jobs.length === 0 ? (
+      {jobs.length === 0 && (!isLoaded || !jobsLoaded) ? (
+        <div className="flex-1" aria-busy="true" />
+      ) : jobs.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-1.5 px-8 text-center">
           <p className="font-heading text-lg/5.5 font-bold tracking-[-0.01em] uppercase">
             Nothing here yet

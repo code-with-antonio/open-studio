@@ -16,6 +16,24 @@ const stores: Record<GenerationKind, ReturnType<typeof createStore<Job[]>>> = {
   audio: createStore(EMPTY),
 }
 
+/** Whether each kind's first load has finished, so empty is not shown early. */
+const loaded = createStore<Record<GenerationKind, boolean>>({
+  video: false,
+  image: false,
+  audio: false,
+})
+
+function setLoaded(kind: GenerationKind, value: boolean) {
+  loaded.set((current) =>
+    current[kind] === value ? current : { ...current, [kind]: value }
+  )
+}
+
+/** False while a kind's generations are still being fetched for the first time. */
+export function useJobsLoaded(kind: GenerationKind) {
+  return loaded.use()[kind]
+}
+
 /** Only the latest load of a kind may write, so a slow one cannot undo a newer one. */
 const latestLoad: Record<GenerationKind, number> = { video: 0, image: 0, audio: 0 }
 
@@ -29,6 +47,8 @@ export async function refreshJobs(kind: GenerationKind) {
     if (load === latestLoad[kind]) stores[kind].set(result.jobs)
   } catch {
     // Offline or interrupted; the jobs already shown stay as they are.
+  } finally {
+    if (load === latestLoad[kind]) setLoaded(kind, true)
   }
 }
 
@@ -47,6 +67,7 @@ export function useJobs(kind: GenerationKind) {
     loadedFor[kind] = scope
     latestLoad[kind]++
     stores[kind].set(EMPTY)
+    setLoaded(kind, !scope)
     if (scope) void refreshJobs(kind)
   }, [kind, scope])
 
