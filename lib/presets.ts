@@ -1,101 +1,155 @@
 export type Preset = {
   slug: string
   name: string
-  /** Placeholder artwork until presets have real thumbnails. */
-  gradient: string
+  /** Artwork in /public/art. */
+  image: string
+  /** Added to the prompt when the generation runs. Empty for no preset. */
+  instruction: string
 }
 
-export const presets: Preset[] = [
-  {
-    slug: "general",
-    name: "General",
-    gradient:
-      "linear-gradient(in oklab 160deg, #5A6B7C 0%, #2B3742 35%, #8A6A4E 70%, #1A1D22 100%)",
-  },
-  {
-    slug: "dolly-zoom",
-    name: "Dolly Zoom",
-    gradient:
-      "linear-gradient(in oklab 200deg, #F4D9C6 0%, #C7836B 40%, #5A2E3A 100%)",
-  },
-  {
-    slug: "neon-city",
-    name: "Neon City",
-    gradient:
-      "linear-gradient(in oklab 150deg, #2A0B4A 0%, #D9267A 45%, #1FB6D9 100%)",
-  },
-  {
-    slug: "crash-zoom",
-    name: "Crash Zoom",
-    gradient:
-      "linear-gradient(in oklab 170deg, #B9C7D6 0%, #5E7A99 45%, #1B2A3D 100%)",
-  },
-  {
-    slug: "fpv-drone",
-    name: "FPV Drone",
-    gradient:
-      "linear-gradient(in oklab 190deg, #9AD0F0 0%, #E9C98A 50%, #6B8A4A 100%)",
-  },
-  {
-    slug: "in-the-dark",
-    name: "In the Dark",
-    gradient:
-      "linear-gradient(in oklab 160deg, #1A1C22 0%, #3A3F4A 50%, #E8E2CF 130%)",
-  },
-  {
-    slug: "bullet-time",
-    name: "Bullet Time",
-    gradient:
-      "linear-gradient(in oklab 140deg, #0E3B2E 0%, #2FA36B 50%, #D8F0B0 100%)",
-  },
-  {
-    slug: "360-orbit",
-    name: "360 Orbit",
-    gradient:
-      "linear-gradient(in oklab 210deg, #F2B631 0%, #D9502B 50%, #3A1220 100%)",
-  },
-  {
-    slug: "cgi-breakdown",
-    name: "CGI Breakdown",
-    gradient:
-      "linear-gradient(in oklab 175deg, #D7DCE2 0%, #8A93A0 50%, #2C3038 100%)",
-  },
-  {
-    slug: "handheld",
-    name: "Handheld",
-    gradient:
-      "linear-gradient(in oklab 155deg, #3B2A5C 0%, #8E6AC8 50%, #F0C8E0 100%)",
-  },
-  {
-    slug: "whip-pan",
-    name: "Whip Pan",
-    gradient:
-      "linear-gradient(in oklab 165deg, #E8D5B0 0%, #B58A52 50%, #3B2A1C 100%)",
-  },
-  {
-    slug: "low-angle",
-    name: "Low Angle",
-    gradient:
-      "linear-gradient(in oklab 195deg, #12324A 0%, #2C7DA0 50%, #A8DADC 100%)",
-  },
-  {
-    slug: "timelapse",
-    name: "Timelapse",
-    gradient:
-      "linear-gradient(in oklab 150deg, #4A0E1F 0%, #C7354E 50%, #F4A261 100%)",
-  },
-  {
-    slug: "macro",
-    name: "Macro",
-    gradient:
-      "linear-gradient(in oklab 170deg, #20242B 0%, #4B5563 50%, #9CA3AF 100%)",
-  },
-  {
-    slug: "tracking",
-    name: "Tracking",
-    gradient:
-      "linear-gradient(in oklab 200deg, #F6E7A1 0%, #7FB069 50%, #1F3A2B 100%)",
-  },
+function preset(
+  folder: string,
+  slug: string,
+  name: string,
+  instruction: string
+): Preset {
+  return { slug, name, image: `/art/${folder}/${slug}.webp`, instruction }
+}
+
+/** Camera moves and looks for video. The first one adds nothing. */
+export const videoPresets: Preset[] = [
+  preset("presets", "general", "General", ""),
+  preset(
+    "presets",
+    "dolly-zoom",
+    "Dolly Zoom",
+    "Camera: dolly zoom (vertigo effect). The camera pushes in on the subject while zooming out, so the subject stays the same size and the background stretches away."
+  ),
+  preset(
+    "presets",
+    "neon-city",
+    "Neon City",
+    "Look: night-time city drenched in magenta and cyan neon, wet reflective streets, light haze, cinematic contrast."
+  ),
+  preset(
+    "presets",
+    "crash-zoom",
+    "Crash Zoom",
+    "Camera: crash zoom. A sudden, very fast zoom in on the subject with motion blur, then a hold."
+  ),
+  preset(
+    "presets",
+    "fpv-drone",
+    "FPV Drone",
+    "Camera: FPV drone. Fast, agile first-person flight that dives and weaves through the scene with banking turns."
+  ),
+  preset(
+    "presets",
+    "in-the-dark",
+    "In the Dark",
+    "Look: near-total darkness lit by a single hard light source, deep shadows, visible beam in fog, high tension."
+  ),
+  preset(
+    "presets",
+    "bullet-time",
+    "Bullet Time",
+    "Camera: bullet time. The action freezes or runs in extreme slow motion while the camera sweeps around the subject."
+  ),
+  preset(
+    "presets",
+    "360-orbit",
+    "360 Orbit",
+    "Camera: 360 orbit. The camera travels in a full smooth circle around the subject, keeping it centred."
+  ),
+  preset(
+    "presets",
+    "cgi-breakdown",
+    "CGI Breakdown",
+    "Look: VFX breakdown. The shot wipes between grey clay render, wireframe and the final photoreal image."
+  ),
+  preset(
+    "presets",
+    "handheld",
+    "Handheld",
+    "Camera: handheld. Organic documentary-style shake and small reframes, as if carried by an operator."
+  ),
+  preset(
+    "presets",
+    "whip-pan",
+    "Whip Pan",
+    "Camera: whip pan. A very fast horizontal pan with heavy motion blur that lands on the subject."
+  ),
+  preset(
+    "presets",
+    "low-angle",
+    "Low Angle",
+    "Camera: low angle. Shot from near the ground looking up, making the subject tower over the frame."
+  ),
+  preset(
+    "presets",
+    "timelapse",
+    "Timelapse",
+    "Camera: timelapse. Locked-off frame where time passes quickly: clouds race, light shifts, crowds and traffic streak."
+  ),
+  preset(
+    "presets",
+    "macro",
+    "Macro",
+    "Camera: macro. Extreme close-up with very shallow depth of field and a slow, gentle push in."
+  ),
+  preset(
+    "presets",
+    "tracking",
+    "Tracking",
+    "Camera: tracking shot. The camera moves alongside the subject at the same speed, keeping it sharp while the background streaks past."
+  ),
+]
+
+/** Looks for images. The first one adds nothing. */
+export const imageStyles: Preset[] = [
+  preset("styles", "general", "General", ""),
+  preset(
+    "styles",
+    "cinematic",
+    "Cinematic",
+    "Style: cinematic film still, anamorphic lens, teal and orange grade, shallow depth of field, subtle lens flare."
+  ),
+  preset(
+    "styles",
+    "editorial",
+    "Editorial",
+    "Style: high-fashion magazine editorial, hard direct flash, bold coloured backdrop, confident composition."
+  ),
+  preset(
+    "styles",
+    "product",
+    "Product",
+    "Style: studio product photography, controlled softbox lighting, clean reflective surface, crisp detail."
+  ),
+  preset(
+    "styles",
+    "anime",
+    "Anime",
+    "Style: hand-painted anime key art, clean line work, painterly backgrounds, soft cel shading."
+  ),
+  preset(
+    "styles",
+    "3d-render",
+    "3D Render",
+    "Style: stylised 3D render, soft clay-like materials, global illumination, rounded friendly shapes."
+  ),
+  preset(
+    "styles",
+    "film",
+    "35mm Film",
+    "Style: 35mm analog film photograph, visible grain, slightly faded colours, natural light, a faint light leak."
+  ),
+  preset(
+    "styles",
+    "watercolor",
+    "Watercolor",
+    "Style: loose watercolor illustration on textured paper, soft bleeding washes, visible brush strokes."
+  ),
 ]
 
 const trendingSlugs = [
@@ -108,15 +162,13 @@ const trendingSlugs = [
 ]
 
 export const trendingPresets = trendingSlugs.map(
-  (slug) => presets.find((preset) => preset.slug === slug)!
+  (slug) => videoPresets.find((item) => item.slug === slug)!
 )
 
-export const selectedPreset = presets[0]
+export function getVideoPreset(slug: string) {
+  return videoPresets.find((item) => item.slug === slug)
+}
 
-export const models = [
-  { id: "aurora-2", name: "Aurora 2.0", isNew: true },
-  { id: "aurora-2-turbo", name: "Aurora 2.0 Turbo", isNew: true },
-  { id: "drift-1.5-fast", name: "Drift 1.5 Fast", isNew: false },
-  { id: "drift-1.5", name: "Drift 1.5", isNew: false },
-  { id: "lumen-pro", name: "Lumen Pro", isNew: false },
-]
+export function getImageStyle(slug: string) {
+  return imageStyles.find((item) => item.slug === slug)
+}

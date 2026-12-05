@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OpenStudio
 
-## Getting Started
+AI video, image and audio generation for teams. Next.js 16, Clerk (auth, organizations, billing), Railway (Postgres and a private bucket), Trigger.dev (generation tasks) and the AI SDK through AI Gateway.
 
-First, run the development server:
+## How it fits together
+
+- **Organizations.** Every signed-in session has an active Clerk organization. Generations, uploads and credits belong to the organization, and everyone in it sees the same library.
+- **Credits.** Organizations subscribe to a Clerk Billing plan (`studio`, `scale`). Each paid billing period adds that plan's credits to the organization's ledger (`lib/billing.ts`, `lib/plan-credits.ts`). One credit is one US cent of retail value.
+- **Charging.** A generation is charged up front: what the model costs us (`lib/models.ts`) plus the margin in `lib/billing.ts`. The balance check and the charge happen in one statement (`lib/credits.ts`), and a failed generation is refunded.
+- **Generating.** `POST /api/generations` records and charges the generation, then triggers `generate-video`, `generate-image` or `generate-audio` in `src/trigger/`. The task stores the result in the bucket and the browser follows the run live.
+- **Artwork.** Preset, style and marketing images are static files in `public/art/`, generated in Paper. User content is the only thing in the bucket.
+
+## Setup
 
 ```bash
+npm install
+npm run db:migrate
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npx trigger.dev@latest dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Environment (`.env.local`):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | For |
+| --- | --- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk |
+| `CLERK_WEBHOOK_SIGNING_SECRET` | Verifying Clerk Billing webhooks |
+| `DATABASE_URL` | Railway Postgres |
+| `AWS_ENDPOINT_URL`, `AWS_S3_BUCKET_NAME`, `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Railway bucket |
+| `TRIGGER_SECRET_KEY` | Trigger.dev |
+| `AI_GATEWAY_API_KEY` | AI Gateway, read by the Trigger.dev tasks |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Clerk Billing webhook
 
-## Learn More
+Add an endpoint in the Clerk dashboard pointing at `/api/webhooks/clerk`, subscribed to the `subscription.*`, `subscriptionItem.*` and `paymentAttempt.*` events, and set its signing secret as `CLERK_WEBHOOK_SIGNING_SECRET`. Locally, relay it with:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+clerk webhooks listen --token "$(clerk webhooks token)" --forward-to http://localhost:3000/api/webhooks/clerk
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The webhook makes plan credits arrive promptly. Reading the balance also collects any that are due, so a missed delivery does not leave a paying organization without credits.

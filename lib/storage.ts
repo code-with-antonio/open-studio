@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto"
+
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -22,11 +24,40 @@ function bucket() {
   return name
 }
 
-export function videoKey(userId: string, generationId: string) {
-  return `videos/${userId}/${generationId}.mp4`
+const EXTENSIONS: Record<string, string> = {
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+  "video/quicktime": "mov",
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "audio/mpeg": "mp3",
+  "audio/mp3": "mp3",
+  "audio/wav": "wav",
+  "audio/x-wav": "wav",
+  "audio/ogg": "ogg",
 }
 
-export async function putVideo(key: string, body: Uint8Array, contentType: string) {
+/** The file extension for a media type, without the dot. */
+export function extensionFor(contentType: string) {
+  return EXTENSIONS[contentType.split(";")[0].trim().toLowerCase()] ?? "bin"
+}
+
+/** Where a finished generation is stored. */
+export function mediaKey(orgId: string, generationId: string, contentType: string) {
+  return `media/${orgId}/${generationId}.${extensionFor(contentType)}`
+}
+
+/** Images an organization uploads to use as frames and references. */
+export function uploadPrefix(orgId: string) {
+  return `uploads/${orgId}/`
+}
+
+export function uploadKey(orgId: string, contentType: string) {
+  return `${uploadPrefix(orgId)}${randomUUID()}.${extensionFor(contentType)}`
+}
+
+export async function putObject(key: string, body: Uint8Array, contentType: string) {
   await getClient().send(
     new PutObjectCommand({
       Bucket: bucket(),
@@ -37,15 +68,15 @@ export async function putVideo(key: string, body: Uint8Array, contentType: strin
   )
 }
 
-export async function deleteVideo(key: string) {
+export async function deleteObject(key: string) {
   await getClient().send(new DeleteObjectCommand({ Bucket: bucket(), Key: key }))
 }
 
 /**
- * A short-lived link to a stored video. The bucket is private, so every read
+ * A short-lived link to a stored file. The bucket is private, so every read
  * goes through one of these; `downloadAs` makes the browser save the file.
  */
-export function signVideoUrl(
+export function signUrl(
   key: string,
   { expiresIn, downloadAs }: { expiresIn: number; downloadAs?: string }
 ) {

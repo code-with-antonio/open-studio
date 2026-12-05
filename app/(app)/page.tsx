@@ -1,10 +1,10 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
 import {
   AudioLinesIcon,
   ChevronRightIcon,
   ImageIcon,
-  ScissorsIcon,
   VideoIcon,
   type LucideIcon,
 } from "lucide-react"
@@ -12,31 +12,30 @@ import {
 import { NewBadge } from "@/components/new-badge"
 import { PresetCard } from "@/components/preset-card"
 import { buttonVariants } from "@/components/ui/button"
-import { trendingPresets } from "@/lib/presets"
+import { trendingPresets, videoPresets } from "@/lib/presets"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Explore" }
 
 const highlights = [
   {
-    title: "Aurora 2.0 is here",
+    title: "Seedance 2.5 is here",
     description: "Cinematic 1080p video with native audio, from a single prompt",
-    gradient:
-      "linear-gradient(in oklab 140deg, #0B1030 0%, #27348F 40%, #E0457B 80%, #F7B267 100%)",
+    image: "/art/highlights/video.webp",
     cta: { label: "Try now", href: "/video" },
   },
   {
     title: "Start and end frames",
     description:
       "Pin the first and last shot, and let the model direct what happens between",
-    gradient:
-      "linear-gradient(in oklab 200deg, #F6E0B5 0%, #E08E45 40%, #8C2F39 75%, #2B0F1C 100%)",
+    image: "/art/highlights/frames.webp",
+    cta: { label: "Add frames", href: "/video" },
   },
   {
-    title: "250+ camera presets",
+    title: `${videoPresets.length} camera presets`,
     description: "Dolly zooms, FPV drones and bullet time, applied in one click",
-    gradient:
-      "linear-gradient(in oklab 160deg, #C8E7E1 0%, #4FA3A5 40%, #1F4E5F 75%, #0C1C24 100%)",
+    image: "/art/highlights/presets.webp",
+    cta: { label: "Browse presets", href: "/video/presets" },
   },
 ]
 
@@ -44,8 +43,7 @@ type Tool = {
   title: string
   description: string
   icon: LucideIcon
-  /** Tools without a screen yet have no link. */
-  href?: string
+  href: string
   featured?: boolean
 }
 
@@ -58,19 +56,16 @@ const tools: Tool[] = [
     featured: true,
   },
   {
-    title: "Edit Video",
-    description: "Restyle, extend or swap elements",
-    icon: ScissorsIcon,
-  },
-  {
     title: "Image",
     description: "Generate stills to use as frames",
     icon: ImageIcon,
+    href: "/image",
   },
   {
     title: "Audio",
-    description: "Add voice, music and sound effects",
+    description: "Generate speech, music and sound effects",
     icon: AudioLinesIcon,
+    href: "/audio",
   },
 ]
 
@@ -79,7 +74,7 @@ function ToolCard({ tool }: { tool: Tool }) {
   const className = cn(
     "flex h-29 flex-col justify-between rounded-xl border bg-card p-4 outline-none transition-colors",
     tool.featured && "border-primary/35",
-    tool.href && "hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+    "hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
   )
   const content = (
     <>
@@ -98,12 +93,10 @@ function ToolCard({ tool }: { tool: Tool }) {
     </>
   )
 
-  return tool.href ? (
+  return (
     <Link href={tool.href} className={className}>
       {content}
     </Link>
-  ) : (
-    <div className={className}>{content}</div>
   )
 }
 
@@ -113,16 +106,21 @@ export default function ExplorePage() {
       <section aria-label="Highlights" className="grid shrink-0 gap-4 md:grid-cols-3">
         {highlights.map((highlight) => (
           <article key={highlight.title} className="flex flex-col gap-3.5">
-            <div
-              className="flex h-64.5 items-end rounded-xl p-4"
-              style={{ backgroundImage: highlight.gradient }}
-            >
+            <div className="relative flex h-64.5 items-end overflow-clip rounded-xl p-4">
+              <Image
+                src={highlight.image}
+                alt=""
+                fill
+                priority
+                sizes="(min-width: 768px) 33vw, 100vw"
+                className="object-cover"
+              />
               {highlight.cta && (
                 <Link
                   href={highlight.cta.href}
                   className={cn(
                     buttonVariants({ size: "lg" }),
-                    "px-3.5 text-[13px] font-semibold"
+                    "relative px-3.5 text-[13px] font-semibold"
                   )}
                 >
                   {highlight.cta.label}
@@ -143,7 +141,7 @@ export default function ExplorePage() {
 
       <section
         aria-label="Tools"
-        className="grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4"
+        className="grid shrink-0 grid-cols-1 gap-3 sm:grid-cols-3"
       >
         {tools.map((tool) => (
           <ToolCard key={tool.title} tool={tool} />
